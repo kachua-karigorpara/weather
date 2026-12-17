@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আবহাওয়া</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16302b; --muted:#5b726c; --bg:#f2f6f1; --card:#ffffff; --line:#d9e4dc;
+  --river:#0f5c63; --paddy:#3f8f4e; --mango:#f2b33d; --rain:#2f6f9f;
+}
+@media (prefers-color-scheme: dark){
+  :root{--ink:#e6f0ea; --muted:#9db5ac; --bg:#0f1b19; --card:#162623; --line:#264039; --rain:#8cc3ea;}
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:'Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+
+/* Menu */
+.nav{position:sticky;top:0;z-index:20;background:var(--river);color:#fff}
+.nav .in{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:8px 20px}
+.logo{font-weight:800;font-size:1.1rem;min-width:0}
+.nav .in{gap:10px}
+.tools{display:flex;align-items:center;gap:8px;flex:none}
+.logo{order:0}.menu{order:1;margin-left:auto}.tools{order:2}.burger{order:3}
+.menu{display:flex;align-items:center;gap:6px;list-style:none;padding:0}
+.menu a{display:block;padding:6px 14px;border-radius:6px;font-weight:500}
+.menu a:hover,.menu a.on{background:rgba(255,255,255,.16)}
+.burger{display:none;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;font-size:1.3rem;border-radius:6px;padding:0 10px;cursor:pointer}
+
+/* ভাষা বদল (বাংলা | English) */
+.lang{display:inline-flex;background:#fff;border-radius:999px;padding:3px;gap:2px}
+.lang button{border:0;background:transparent;color:#16302b;font-weight:600;font-size:.9rem;padding:2px 14px;border-radius:999px;cursor:pointer;line-height:1.6}
+.lang button.on{background:#a8d9c1;color:#0b3d36}
+.lang button:hover:not(.on){background:#eef5f0}
+
+/* অ্যাপ ডাউনলোড বোতাম */
+.dl-btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;background:var(--mango);color:#2b1d00;font-weight:700;font-size:.95rem;padding:4px 16px;border-radius:999px;line-height:1.6;transition:transform .15s,filter .15s}
+.dl-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.dl-btn svg{width:18px;height:18px;flex:none}
+
+/* Date bar */
+.datebar{background:var(--card);border-bottom:1px solid var(--line)}
+.datebar .in{max-width:1200px;margin:auto;padding:6px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;font-size:.92rem}
+.datebar span{color:var(--muted)}
+.datebar b{font-weight:600; font-size:13px;}
+#err{display:none;background:#fff3cd;color:#5c4400;padding:10px 20px;text-align:center}
+
+/* Hero slider */
+.hero{position:relative;height:clamp(300px,44vh,380px);overflow:hidden;color:#fff}
+.slide{position:absolute;inset:0;display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .9s}
+.slide.on{opacity:1;visibility:visible}
+.s1{background:linear-gradient(160deg,#0f5c63 0%,#2d8a86 55%,#8fc7a1 100%)}
+.s2{background:linear-gradient(160deg,#1d3f5e 0%,#2f6f9f 60%,#7fb0d3 100%)}
+.s3{background:linear-gradient(160deg,#7a3b1e 0%,#d9822b 55%,#f2c46d 100%)}
+.slide .wrap{max-width:1200px;width:100%;margin:auto;padding:0 60px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.slide h1{font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.35;font-weight:700}
+.slide p{opacity:.93;font-size:1.05rem;margin-top:4px;max-width:48ch}
+.big{font-size:clamp(3rem,8vw,5.2rem);font-weight:700;line-height:1.1}
+.big small{font-size:.35em;font-weight:500}
+.icon{font-size:clamp(4rem,10vw,6.5rem);text-align:center;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:2px 14px;font-weight:500;font-size:.95rem}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;background:rgba(0,0,0,.28);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:1.3rem;cursor:pointer}
+.arrow:hover{background:rgba(0,0,0,.5)}
+.prev{left:12px}.next{right:12px}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:5}
+.dots button{width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:transparent;cursor:pointer;padding:0}
+.dots button.on{background:#fff}
+
+.stop{position:absolute;top:12px;left:0;right:0;max-width:1200px;margin:auto;padding:0 60px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;font-size:.92rem;font-weight:500}
+.loc{background:rgba(0,0,0,.22);border-radius:999px;padding:2px 14px}
+.clock{background:rgba(0,0,0,.22);border-radius:999px;padding:2px 14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slide .wrap{padding-top:34px}
+
+/* Sections */
+section.blk{max-width:1200px;margin:auto;padding:48px 20px 16px}
+.blk h2{font-size:1.6rem;font-weight:700;margin-bottom:2px}
+.blk .sub{color:var(--muted);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.day.today{border:2px solid var(--paddy)}
+.day .dn{font-weight:700}
+.day .dd{color:var(--muted);font-size:.9rem}
+.day .ic{font-size:2.6rem;margin:4px 0 0;line-height:1.4}
+.day .tx{font-size:.95rem}
+.day .tp{font-size:1.15rem;font-weight:700;margin:4px 0}
+.day .tp span{color:var(--muted);font-weight:500}
+.day .rn{font-size:.88rem;color:var(--rain)}
+.day .wd{font-size:.85rem;color:var(--muted)}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box b{display:block;font-size:1.6rem}
+.box span{color:var(--muted)}
+.about-dl{margin-top:4px}
+.note{max-width:1200px;margin:30px auto 0;padding:0 20px;color:var(--muted);font-size:.9rem}
+footer{margin-top:36px;background:var(--river);color:#fff;padding:26px 20px;text-align:center}
+footer .ft-title{font-weight:700;font-size:1.05rem}
+footer .ft-sub{opacity:.85;font-size:.92rem;margin:2px 0 12px}
+footer .copy{margin-top:14px;opacity:.9;font-size:.92rem}
+
+/* হিরোর নিচে অ্যাপ ডাউনলোড */
+.appbar{background:var(--card);border-bottom:1px solid var(--line)}
+.appbar .in{max-width:1200px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:center;gap:16px 24px;flex-wrap:wrap;text-align:center}
+.appbar .ab-ico{width:48px;height:48px;border-radius:12px;background:linear-gradient(160deg,#0f5c63,#8fc7a1);display:grid;place-items:center;font-size:1.6rem;flex:none}
+.appbar .ab-t{font-weight:700;font-size:1.05rem;line-height:1.4}
+.appbar .ab-s{color:var(--muted);font-size:.92rem;line-height:1.4}
+.appbar .ab-txt{text-align:left}
+@media (max-width:760px){.appbar .ab-txt{text-align:center}.appbar .ab-ico{display:none}.appbar .dl-btn{width:100%;max-width:320px;justify-content:center}}
+
+/* ফুটারে ১০ দিনের পূর্বাভাস */
+.ft-fc{max-width:1200px;margin:0 auto 22px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.22);text-align:left}
+.ft-h{font-size:1.15rem;font-weight:700;margin-bottom:10px}
+.ft-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.ft-d{flex:0 0 100px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 6px;text-align:center;font-size:.85rem;line-height:1.5}
+.ft-d.today{border:2px solid var(--mango)}
+.ft-d b{display:block;font-size:.9rem}
+.ft-d .i{font-size:1.7rem;line-height:1.4}
+.ft-d .t{font-weight:700}
+.ft-d .t span{opacity:.8;font-weight:500}
+.ft-d .r{opacity:.9;font-size:.8rem}
+
+/* ইনস্টল মডাল */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(6,20,18,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.ov.open{display:flex}
+.modal{background:var(--card);color:var(--ink);width:100%;max-width:420px;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);max-height:92vh;overflow:auto}
+.m-head{display:flex;gap:14px;align-items:center}
+.m-ico{width:56px;height:56px;border-radius:14px;background:linear-gradient(160deg,#0f5c63,#8fc7a1);display:grid;place-items:center;font-size:1.9rem;flex:none}
+.m-head h3{font-size:1.15rem;line-height:1.3}
+.m-head small{color:var(--muted)}
+.m-body{margin-top:16px}
+.m-body p{color:var(--muted);font-size:.95rem}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--paddy);border-radius:99px;transition:width .2s}
+.m-stat{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.steps{margin:10px 0 0;padding-left:1.3em;color:var(--ink);font-size:.93rem}
+.steps li{margin-bottom:4px}
+.m-ok{color:var(--paddy);font-weight:700}
+.m-err{color:#b3261e;font-weight:600}
+.m-act{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap}
+.m-act button{border:0;border-radius:10px;padding:7px 18px;font-weight:700;font-size:.95rem;cursor:pointer}
+.m-pri{background:var(--river);color:#fff}
+.m-sec{background:var(--line);color:var(--ink)}
+.m-open{background:var(--paddy);color:#fff}
+.m-link{margin-top:12px;font-size:.9rem;word-break:break-all}
+.m-link a{color:var(--rain);font-weight:600;text-decoration:underline}
+.m-act button:disabled{opacity:.55;cursor:default}
+
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){
+  .burger{display:block}
+  .menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--river);flex-direction:column;align-items:stretch;padding:8px 20px 14px}
+  .menu.open{display:flex}
+  .logo{order:0;flex:1;font-size:.98rem;line-height:1.35}
+  .tools{order:1;gap:6px}
+  .burger{order:2}
+  .menu{order:3}
+  .lang button{padding:1px 9px;font-size:.78rem}
+  .lang{padding:2px}
+  .tools .dl-btn{padding:0;width:36px;height:36px;justify-content:center;border-radius:50%}
+  .tools .dl-btn span{display:none}
+  .tools .dl-btn svg{width:20px;height:20px}
+  .datebar .in{flex-direction:column;align-items:center;text-align:center}
+  .hero{height:380px}
+  .stop{padding:0 14px;flex-direction:column;align-items:center;gap:4px;font-size:.82rem}
+  .slide .wrap{padding-top:60px}
+  .slide .wrap{grid-template-columns:1fr;text-align:center;gap:0;padding:0 24px}
+  .slide p{margin-inline:auto}.chips{justify-content:center}
+  .icon{order:-1;font-size:3.4rem}
+  .big{font-size:3rem}
+  .arrow{display:none}
+}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="in">
+  <a class="logo" id="logo" href="#home"></a>
+  <div class="tools" id="tools"></div>
+  <button class="burger" aria-expanded="false">☰</button>
+  <ul class="menu" id="menu"></ul>
+</div></header>
+<div class="datebar"><div class="in" id="datebar"></div></div>
+<div id="err"></div>
+<div class="hero" id="home">
+  <div id="slides"></div>
+  <button class="arrow prev">‹</button>
+  <button class="arrow next">›</button>
+  <div class="dots" id="dots"></div>
+</div>
+<section class="appbar" id="appbar"></section>
+<main id="app"></main>
+<p class="note" id="note"></p>
+<footer id="foot"></footer>
+
+<!-- অ্যাপ ইনস্টল মডাল -->
+<div class="ov" id="ov">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="m-head">
+      <div class="m-ico">⛅</div>
+      <div><h3 id="mTitle"></h3><small id="mMeta"></small></div>
+    </div>
+    <div class="m-body" id="mBody"></div>
+    <div class="m-act" id="mAct"></div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function(){
+
+/* ================= কনফিগ ================= */
+var APK_URL  = 'kochua-karigarpara-weather-v1.0.apk';   // index.html এর পাশেই রাখুন
+var APK_NAME = 'kochua-karigarpara-weather-v1.0.apk';
+var APK_SIZE = 980336;                                   // বাইট (সার্ভার সাইজ না দিলে এটি ধরা হয়)
+var APK_VER  = '1.0';
+
+var CONFIG = {
+  place: {bn:'কচুয়া কারিগরপাড়া', en:'Kochua Karigarpara'},
+  locationPath: {
+    bn:['কচুয়া কারিগরপাড়া','লালপুর','নাটোর','রাজশাহী'],
+    en:['Kochua Karigarpara','Lalpur','Natore','Rajshahi']
+  },
+  lat: 24.37, lon: 89.03,
+  hijriOffset: 0,
+  refreshMin: 30,
+  slideSeconds: 6,
+  menu: [
+    {id:'home',     bn:'হোম',                en:'Home'},
+    {id:'forecast', bn:'১০ দিনের পূর্বাভাস', en:'10-Day Forecast'},
+    {id:'today',    bn:'আজকের বিস্তারিত',   en:'Today in Detail'},
+    {id:'about',    bn:'সম্পর্কে',            en:'About'}
+  ]
+};
+
+/* ================= ভাষা ================= */
+var LANG = 'bn';
+try{ var sv = localStorage.getItem('lang'); if(sv === 'bn' || sv === 'en') LANG = sv; }catch(e){}
+
+var TXT = {
+  bn: {
+    siteTitle: function(p){ return p + ' আবহাওয়া'; },
+    loading: 'তথ্য লোড হচ্ছে…',
+    error: 'আবহাওয়ার তথ্য আনা যায়নি। ইন্টারনেট সংযোগ দেখে পাতাটি আবার লোড করুন।',
+    forecastTitle: '১০ দিনের আবহাওয়া পূর্বাভাস',
+    forecastSub: 'প্রতিদিনের সর্বোচ্চ ও সর্বনিম্ন তাপমাত্রা, বৃষ্টি ও বাতাস।',
+    todayTitle: 'আজকের বিস্তারিত',
+    todaySub: 'এই মুহূর্তের পরিমাপ।',
+    aboutTitle: 'সম্পর্কে',
+    about: function(p, min){ return 'এই ওয়েবসাইটে ' + p + ' এলাকার আবহাওয়ার পূর্বাভাস বাংলায় দেখানো হয়। তথ্য প্রতি ' + num(min) + ' মিনিটে নতুন করে আনা হয়।'; },
+    source: 'তথ্যসূত্র: Open-Meteo আবহাওয়া এপিআই। পূর্বাভাস আনুমানিক, জরুরি সিদ্ধান্তে বাংলাদেশ আবহাওয়া অধিদপ্তরের বার্তা দেখুন।',
+    footer: function(p, y){ return '© ' + num(y) + ' ' + p + ' আবহাওয়া'; },
+    menuToggle:'মেনু', prevSlide:'আগের স্লাইড', nextSlide:'পরের স্লাইড', slideN:'স্লাইড ', nowAria:'বর্তমান সময়',
+    dlBtn:'অ্যাপ ডাউনলোড', ftTitle:'আমাদের অ্যাপ নিন', ftSub:'অ্যান্ড্রয়েড ফোনে আবহাওয়া দেখুন এক ট্যাপেই।',
+    langAria:'ভাষা',
+    now:'এখন', nowIn:function(p){ return p + 'য় এখন'; },
+    feels:'অনুভূত ', humid:'আর্দ্রতা ',
+    rainWind:'আজ বৃষ্টি ও বাতাস',
+    rainHigh:'আজ বৃষ্টির সম্ভাবনা বেশি, ছাতা সঙ্গে রাখুন।', rainMid:'আজ কিছু সময় বৃষ্টি হতে পারে।', rainLow:'আজ বৃষ্টির সম্ভাবনা কম।',
+    rainChance:'বৃষ্টির সম্ভাবনা ', rain:'বৃষ্টি ', wind:'বাতাস ',
+    sunTitle:'সূর্যোদয় ও সূর্যাস্ত', sunText:'আজ সকালে ও সন্ধ্যায় আকাশের হিসাব।', sunrise:'সূর্যোদয় ', sunset:'সূর্যাস্ত ',
+    unitC:'°সে', unitMm:' মিমি', unitKmh:' কিমি/ঘণ্টা',
+    lastUpd:'সর্বশেষ হালনাগাদ: ',
+    bTemp:'তাপমাত্রা', bFeels:'অনুভূত তাপমাত্রা', bHum:'আর্দ্রতা', bWind:'বাতাসের গতি', bRain:'বর্তমান বৃষ্টি',
+    today:'আজ', tomorrow:'আগামীকাল', unknown:'অজানা',
+    dateLabels:['বাংলা','আরবি','ইংরেজি'], eraBn:' বঙ্গাব্দ', eraHj:' হিজরি', eraCe:' খ্রিষ্টাব্দ',
+    // ডাউনলোড মডাল
+    mTitle:'অ্যাপ ডাউনলোড', mApp:function(p){ return p + ' আবহাওয়া'; },
+    mAsk:'অ্যাপটি আপনার অ্যান্ড্রয়েড ফোনে ইনস্টল করতে চান?',
+    mAndroidOnly:'এই অ্যাপটি শুধু অ্যান্ড্রয়েড ফোনের জন্য। ফোনে এই পাতা খুলে ইনস্টল করুন।',
+    install:'ইনস্টল করুন', cancel:'বাতিল', close:'বন্ধ করুন', again:'আবার ডাউনলোড',
+    installing:'ইনস্টলের জন্য ডাউনলোড হচ্ছে…', done:'ডাউনলোড সম্পন্ন! এবার ইনস্টল করুন:',
+    st1:'ডাউনলোড বার্তা বা ফাইল ম্যানেজারের “Downloads” থেকে ফাইলটি খুলুন।',
+    st2:'অনুমতি চাইলে “এই উৎস থেকে অ্যাপ ইনস্টল” চালু করুন।',
+    st3:'“ইনস্টল” চাপুন, শেষ হলে “খুলুন” চাপুন।',
+    failed:'ডাউনলোড ব্যর্থ হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+    version:'সংস্করণ ', openApp:'অ্যাপ খুলুন', openFail:'অ্যাপ খোলেনি। আগে ইনস্টল শেষ করুন, তারপর হোম স্ক্রিনের “কচুয়া আবহাওয়া” আইকনে চাপ দিন।'
+  },
+  en: {
+    siteTitle: function(p){ return p + ' Weather'; },
+    loading: 'Loading data…',
+    error: 'Could not load weather data. Please check your internet connection and reload the page.',
+    forecastTitle: '10-Day Weather Forecast',
+    forecastSub: 'Daily high and low temperature, rain and wind.',
+    todayTitle: 'Today in Detail',
+    todaySub: 'Measurements right now.',
+    aboutTitle: 'About',
+    about: function(p, min){ return 'This website shows the weather forecast for the ' + p + ' area. Data is refreshed every ' + min + ' minutes.'; },
+    source: 'Source: Open-Meteo weather API. Forecasts are approximate; for urgent decisions follow Bangladesh Meteorological Department warnings.',
+    footer: function(p, y){ return '© ' + y + ' ' + p + ' Weather'; },
+    menuToggle:'Menu', prevSlide:'Previous slide', nextSlide:'Next slide', slideN:'Slide ', nowAria:'Current time',
+    dlBtn:'Download App', ftTitle:'Get our app', ftSub:'Check the weather on your Android phone in one tap.',
+    langAria:'Language',
+    now:'now', nowIn:function(p){ return 'Now in ' + p; },
+    feels:'Feels like ', humid:'Humidity ',
+    rainWind:'Rain & wind today',
+    rainHigh:'High chance of rain today, keep an umbrella.', rainMid:'It may rain for a while today.', rainLow:'Low chance of rain today.',
+    rainChance:'Chance of rain ', rain:'Rain ', wind:'Wind ',
+    sunTitle:'Sunrise & Sunset', sunText:'The sky timings for this morning and evening.', sunrise:'Sunrise ', sunset:'Sunset ',
+    unitC:'°C', unitMm:' mm', unitKmh:' km/h',
+    lastUpd:'Last updated: ',
+    bTemp:'Temperature', bFeels:'Feels like', bHum:'Humidity', bWind:'Wind speed', bRain:'Current rain',
+    today:'Today', tomorrow:'Tomorrow', unknown:'Unknown',
+    dateLabels:['Bangla','Arabic','English'], eraBn:' BS', eraHj:' AH', eraCe:' CE',
+    mTitle:'Download App', mApp:function(p){ return p + ' Weather'; },
+    mAsk:'Do you want to install this app on your Android phone?',
+    mAndroidOnly:'This app is for Android phones only. Open this page on your phone to install it.',
+    install:'Install', cancel:'Cancel', close:'Close', again:'Download again',
+    installing:'Downloading for install…', done:'Download complete! Now install it:',
+    st1:'Open the file from the download notification or your file manager’s “Downloads”.',
+    st2:'If asked, allow “Install from this source”.',
+    st3:'Tap “Install”, then tap “Open” when finished.',
+    failed:'Download failed. Please check your connection and try again.',
+    version:'Version ', openApp:'Open App', openFail:'The app did not open. Finish installing first, then tap the “Kochua Weather” icon on your home screen.'
+  }
+};
+function T(){ return TXT[LANG]; }
+function L(o){ return o[LANG]; }
+function P(){ return L(CONFIG.place); }
+
+var TZ = 'Asia/Dhaka';
+var API = 'https://api.open-meteo.com/v1/forecast'
+  + '?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon
+  + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m'
+  + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset'
+  + '&timezone=Asia%2FDhaka&forecast_days=10';
+
+/* ----- সহায়ক ----- */
+function num(n){ var s = String(n); return LANG === 'bn' ? s.replace(/\d/g, function(d){ return '০১২৩৪৫৬৭৮৯'[d]; }) : s; }
+function bn(n){ return num(n); }
+function r(n){ return Math.round(n); }
+function loc(){ return LANG === 'bn' ? 'bn-BD' : 'en-GB'; }
+var WC = {
+  0:['পরিষ্কার আকাশ','Clear sky','☀️'],1:['প্রায় পরিষ্কার','Mostly clear','🌤️'],2:['আংশিক মেঘলা','Partly cloudy','⛅'],3:['মেঘলা আকাশ','Overcast','☁️'],
+  45:['কুয়াশা','Fog','🌫️'],48:['ঘন কুয়াশা','Dense fog','🌫️'],
+  51:['হালকা গুঁড়ি বৃষ্টি','Light drizzle','🌦️'],53:['গুঁড়ি বৃষ্টি','Drizzle','🌦️'],55:['ঘন গুঁড়ি বৃষ্টি','Heavy drizzle','🌦️'],
+  61:['হালকা বৃষ্টি','Light rain','🌧️'],63:['মাঝারি বৃষ্টি','Moderate rain','🌧️'],65:['ভারী বৃষ্টি','Heavy rain','🌧️'],
+  80:['হালকা বৃষ্টির ঝাপটা','Light showers','🌦️'],81:['বৃষ্টির ঝাপটা','Showers','🌧️'],82:['প্রবল বৃষ্টি','Violent showers','⛈️'],
+  95:['বজ্রসহ বৃষ্টি','Thunderstorm','⛈️'],96:['শিলাবৃষ্টিসহ ঝড়','Thunderstorm with hail','⛈️'],99:['প্রবল ঝড়','Severe thunderstorm','⛈️']
+};
+function wc(c){ var w = WC[c]; return w ? [LANG === 'bn' ? w[0] : w[1], w[2]] : [T().unknown, '🌡️']; }
+function period(h){ return LANG === 'bn' ? (h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 16 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত') : (h < 12 ? 'AM' : 'PM'); }
+function clockStr(h, m, s){
+  var hh = h % 12 || 12, tail = (s !== undefined ? ':' + num(s) : '');
+  return LANG === 'bn' ? period(h) + ' ' + num(hh) + ':' + num(m) + tail : hh + ':' + m + tail + ' ' + period(h);
+}
+function timeBn(iso){ var t = iso.split('T')[1].split(':'); return clockStr(+t[0], t[1]); }
+function dayName(iso, i){
+  if(i === 0) return T().today;
+  if(i === 1) return T().tomorrow;
+  return new Date(iso + 'T12:00:00').toLocaleDateString(loc(), {weekday:'long'});
+}
+function dateBn(iso){ return new Date(iso + 'T12:00:00').toLocaleDateString(loc(), {day:'numeric', month:'long'}); }
+function esc(s){ return $('<div>').text(s).html(); }
+
+var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>';
+function dlButton(extra){ return '<button type="button" class="dl-btn js-dl ' + (extra || '') + '">' + ICON_DL + '<span>' + T().dlBtn + '</span></button>'; }
+
+/* ================= কাঠামো তৈরি (ভাষা বদলালে আবার চলে) ================= */
+var activeId = 'home', lastData = null;
+function build(){
+  var t = T(), p = P();
+  document.documentElement.lang = LANG;
+  document.title = t.siteTitle(p);
+  $('#logo').text(t.siteTitle(p));
+  $('.burger').attr('aria-label', t.menuToggle);
+  $('.prev').attr('aria-label', t.prevSlide);
+  $('.next').attr('aria-label', t.nextSlide);
+
+  var items = $.map(CONFIG.menu, function(m){
+    return '<li><a href="#' + m.id + '"' + (m.id === activeId ? ' class="on"' : '') + '>' + esc(L(m)) + '</a></li>';
+  }).join('');
+  $('#tools').html(
+      dlButton()
+    + '<div class="lang" role="group" aria-label="' + t.langAria + '">'
+    + '<button type="button" data-lang="bn"' + (LANG === 'bn' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>বাংলা</button>'
+    + '<button type="button" data-lang="en"' + (LANG === 'en' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>English</button>'
+    + '</div>');
+  $('#tools .dl-btn').attr('aria-label', t.dlBtn).attr('title', t.dlBtn);
+  $('#menu').html(items);
+
+  $('#appbar').html('<div class="in"><div class="ab-ico">📱</div><div class="ab-txt"><div class="ab-t">' + t.ftTitle + '</div><div class="ab-s">' + t.ftSub + '</div></div>' + dlButton() + '</div>');
+  $('#err').text(t.error);
+  $('#app').html(
+    '<section class="blk" id="forecast"><h2>' + t.forecastTitle + '</h2><p class="sub">' + t.forecastSub + ' <span id="upd"></span></p><div class="grid" id="grid"></div></section>'
+   +'<section class="blk" id="today"><h2>' + t.todayTitle + '</h2><p class="sub">' + t.todaySub + '</p><div class="detail" id="detail"></div></section>'
+   +'<section class="blk" id="about"><h2>' + t.aboutTitle + '</h2><p class="sub">' + t.about(p, CONFIG.refreshMin) + '</p></section>'
+  );
+  $('#note').text(t.source);
+  $('#foot').html(
+    '<div class="ft-fc"><h3 class="ft-h">📅 ' + t.forecastTitle + '</h3><div class="ft-row" id="ftGrid"><span>' + t.loading + '</span></div></div>'
+   +'<div class="ft-title">📱 ' + t.ftTitle + '</div>'
+   +'<div class="ft-sub">' + t.ftSub + '</div>'
+   + dlButton()
+   +'<div class="copy">' + esc(t.footer(p, new Date().getFullYear())) + '</div>'
+  );
+}
+
+/* ================= তারিখ ================= */
+var BN_MONTHS = {
+  bn:['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'],
+  en:['Boishakh','Joishtho','Asharh','Srabon','Bhadro','Ashwin','Kartik','Ogrohayon','Poush','Magh','Falgun','Choitro']
+};
+var AR_MONTHS = {
+  bn:['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'],
+  en:['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah']
+};
+function isLeap(y){ return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function banglaDate(y, m, d){
+  var start = Date.UTC(y, 3, 14), today = Date.UTC(y, m - 1, d), by = y - 593;
+  if(today < start){ start = Date.UTC(y - 1, 3, 14); by = y - 594; }
+  var sy = new Date(start).getUTCFullYear();
+  var lens = [31,31,31,31,31,30,30,30,30,30, isLeap(sy + 1) ? 30 : 29, 30];
+  var left = Math.round((today - start) / 86400000), i = 0;
+  while(left >= lens[i]){ left -= lens[i]; i++; }
+  return num(left + 1) + ' ' + BN_MONTHS[LANG][i] + ' ' + num(by) + T().eraBn;
+}
+/* সময় অনুযায়ী তারিখ বদল:
+   বাংলা  → সূর্যোদয়ে বদলায়
+   আরবি   → সূর্যাস্তে (মাগরিব) বদলায়
+   ইংরেজি → রাত ১২টায় বদলায় */
+function dhakaNow(){
+  var o = {};
+  $.each(new Intl.DateTimeFormat('en-GB', {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:TZ}).formatToParts(new Date()), function(_, x){ o[x.type] = +x.value; });
+  return {y:o.year, m:o.month, d:o.day, min:o.hour * 60 + o.minute};
+}
+function isoMin(iso){ var t = iso.split('T')[1].split(':'); return (+t[0]) * 60 + (+t[1]); }
+function sunTimes(n){
+  var sr = 6 * 60, ss = 18 * 60;                      // তথ্য আসার আগের আনুমানিক সময়
+  if(lastData){
+    var key = n.y + '-' + ('0' + n.m).slice(-2) + '-' + ('0' + n.d).slice(-2);
+    var i = lastData.daily.time.indexOf(key);
+    if(i > -1){ sr = isoMin(lastData.daily.sunrise[i]); ss = isoMin(lastData.daily.sunset[i]); }
+  }
+  return {sr:sr, ss:ss};
+}
+function shiftDay(y, m, d, k){ var x = new Date(Date.UTC(y, m - 1, d + k)); return {y:x.getUTCFullYear(), m:x.getUTCMonth() + 1, d:x.getUTCDate()}; }
+function showDates(){
+  var t = T(), n = dhakaNow(), s = sunTimes(n);
+  var greg = {y:n.y, m:n.m, d:n.d};
+  var bnD  = n.min < s.sr ? shiftDay(n.y, n.m, n.d, -1) : greg;   // সূর্যোদয়ের আগে আগের বাংলা দিন
+  var hjD  = n.min >= s.ss ? shiftDay(n.y, n.m, n.d, 1) : greg;   // সূর্যাস্তের পর পরের আরবি দিন
+  function noonOf(o){ return new Date(Date.UTC(o.y, o.m - 1, o.d, 6)); }
+  function wdOf(o){ return noonOf(o).toLocaleDateString(loc(), {weekday:'long', timeZone:TZ}); }
+  var items = [[t.dateLabels[0], wdOf(bnD) + ', ' + banglaDate(bnD.y, bnD.m, bnD.d)]];
+  try{
+    var hp = {}, hij = new Date(noonOf(hjD).getTime() + CONFIG.hijriOffset * 86400000);
+    $.each(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day:'numeric', month:'numeric', year:'numeric', timeZone:TZ}).formatToParts(hij), function(_, x){ hp[x.type] = x.value; });
+    items.push([t.dateLabels[1], wdOf(hjD) + ', ' + num(hp.day) + ' ' + AR_MONTHS[LANG][+hp.month - 1] + ' ' + num(parseInt(hp.relatedYear || hp.year, 10)) + t.eraHj]);
+  }catch(e){}
+  items.push([t.dateLabels[2], noonOf(greg).toLocaleDateString(loc(), {weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:TZ}) + t.eraCe]);
+  $('#datebar').html($.map(items, function(x){ return '<div><span>' + x[0] + ':</span> <b>' + esc(x[1]) + '</b></div>'; }).join(''));
+}
+setInterval(showDates, 60000);
+
+/* ================= হিরো স্লাইডার ================= */
+function tick(){
+  var h = 0, m = '00', sec = '00';
+  $.each(new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23', timeZone:TZ}).formatToParts(new Date()), function(_, x){
+    if(x.type === 'hour') h = +x.value; if(x.type === 'minute') m = x.value; if(x.type === 'second') sec = x.value;
+  });
+  $('.clock').text('🕒 ' + clockStr(h, m, sec));
+}
+setInterval(tick, 1000);
+var cur = 0, timer;
+function slidesFrom(d){
+  var t = T(), p = P();
+  if(!d) return [{cls:'s1', icon:'⛅', title:t.nowIn(p), text:t.loading}];
+  var c = d.current, dl = d.daily, w = wc(c.weather_code), prob = dl.precipitation_probability_max[0];
+  return [
+    {cls:'s1', icon:w[1], title:t.nowIn(p), big:num(r(c.temperature_2m)), text:w[0],
+     chips:[t.feels + num(r(c.apparent_temperature)) + '°', t.humid + num(c.relative_humidity_2m) + '%']},
+    {cls:'s2', icon:'🌧️', title:t.rainWind,
+     text: prob >= 60 ? t.rainHigh : prob >= 30 ? t.rainMid : t.rainLow,
+     chips:[t.rainChance + num(prob) + '%', t.rain + num(dl.precipitation_sum[0].toFixed(1)) + t.unitMm, t.wind + num(r(dl.wind_speed_10m_max[0])) + t.unitKmh]},
+    {cls:'s3', icon:'🌅', title:t.sunTitle, text:t.sunText,
+     chips:[t.sunrise + timeBn(dl.sunrise[0]), t.sunset + timeBn(dl.sunset[0])]}
+  ];
+}
+function renderSlides(d){
+  var list = slidesFrom(d), t = T();
+  $('#slides').html($.map(list, function(s){
+    return '<div class="slide ' + s.cls + '"><div class="stop"><span class="loc">📍 ' + esc(L(CONFIG.locationPath).join(', ')) + '</span><span class="clock" aria-label="' + t.nowAria + '"></span></div><div class="wrap"><div><h1>' + esc(s.title) + '</h1>'
+      + (s.big ? '<div class="big">' + s.big + '<small>' + t.unitC + '</small></div>' : '')
+      + '<p>' + esc(s.text) + '</p>'
+      + (s.chips ? '<div class="chips">' + $.map(s.chips, function(c){ return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div>' : '')
+      + '</div><div class="icon">' + s.icon + '</div></div></div>';
+  }).join(''));
+  $('#dots').html($.map(list, function(_, i){ return '<button aria-label="' + t.slideN + num(i + 1) + '"></button>'; }).join(''));
+  go(Math.min(cur, list.length - 1));
+  tick();
+}
+function go(n){
+  var $s = $('.slide'); cur = (n + $s.length) % $s.length;
+  $s.removeClass('on').eq(cur).addClass('on');
+  $('#dots button').removeClass('on').eq(cur).addClass('on');
+}
+function auto(){ clearInterval(timer); timer = setInterval(function(){ go(cur + 1); }, CONFIG.slideSeconds * 1000); }
+$('.next').on('click', function(){ go(cur + 1); auto(); });
+$('.prev').on('click', function(){ go(cur - 1); auto(); });
+$('#dots').on('click', 'button', function(){ go($(this).index()); auto(); });
+$('.hero').on('mouseenter', function(){ clearInterval(timer); }).on('mouseleave', auto);
+
+/* ================= মেনু ও ভাষা বদল ================= */
+$('.burger').on('click', function(){ $(this).attr('aria-expanded', $('.menu').toggleClass('open').hasClass('open')); });
+$('#menu').on('click', 'a', function(){
+  activeId = this.getAttribute('href').slice(1);
+  $('#menu a').removeClass('on'); $(this).addClass('on'); $('.menu').removeClass('open');
+});
+$('#tools').on('click', '.lang button', function(){ setLang($(this).data('lang')); });
+
+function setLang(l){
+  if(l === LANG) return;
+  LANG = l;
+  try{ localStorage.setItem('lang', l); }catch(e){}
+  build(); showDates(); renderSlides(lastData);
+  if(lastData) render(lastData);
+  if($('#ov').hasClass('open')) renderModal();
+}
+
+/* ================= ডেটা আনা ও দেখানো ================= */
+var loadedDate = null;
+function load(){ $.getJSON(API).done(render).fail(function(){ $('#err').show(); }); }
+
+function render(d){
+  var t = T();
+  lastData = d;
+  $('#err').hide();
+  var c = d.current, dl = d.daily;
+  loadedDate = c.time.slice(0, 10);
+  $('#upd').text(t.lastUpd + timeBn(c.time) + (LANG === 'bn' ? '।' : '.'));
+  renderSlides(d);
+  showDates();
+
+  var boxes = [
+    [num(r(c.temperature_2m)) + t.unitC, t.bTemp],
+    [num(r(c.apparent_temperature)) + t.unitC, t.bFeels],
+    [num(c.relative_humidity_2m) + '%', t.bHum],
+    [num(r(c.wind_speed_10m)) + t.unitKmh, t.bWind],
+    [num(c.precipitation.toFixed(1)) + t.unitMm, t.bRain]
+  ];
+  $('#detail').html($.map(boxes, function(b){ return '<div class="box"><b>' + b[0] + '</b><span>' + b[1] + '</span></div>'; }).join(''));
+
+  $('#grid').html($.map(dl.time, function(date, i){
+    var x = wc(dl.weather_code[i]);
+    return '<div class="day' + (i === 0 ? ' today' : '') + '">'
+      + '<div class="dn">' + dayName(date, i) + '</div><div class="dd">' + dateBn(date) + '</div>'
+      + '<div class="ic">' + x[1] + '</div><div class="tx">' + x[0] + '</div>'
+      + '<div class="tp">' + num(r(dl.temperature_2m_max[i])) + '° <span>/ ' + num(r(dl.temperature_2m_min[i])) + '°</span></div>'
+      + '<div class="rn">💧 ' + num(dl.precipitation_probability_max[i]) + '% · ' + num(dl.precipitation_sum[i].toFixed(1)) + t.unitMm + '</div>'
+      + '<div class="wd">🍃 ' + num(r(dl.wind_speed_10m_max[i])) + t.unitKmh + '</div></div>';
+  }).join(''));
+
+  $('#ftGrid').html($.map(dl.time, function(date, i){
+    var x = wc(dl.weather_code[i]);
+    return '<div class="ft-d' + (i === 0 ? ' today' : '') + '"><b>' + dayName(date, i) + '</b><div>' + dateBn(date) + '</div>'
+      + '<div class="i">' + x[1] + '</div>'
+      + '<div class="t">' + num(r(dl.temperature_2m_max[i])) + '° <span>/ ' + num(r(dl.temperature_2m_min[i])) + '°</span></div>'
+      + '<div class="r">💧 ' + num(dl.precipitation_probability_max[i]) + '%</div></div>';
+  }).join(''));
+}
+
+/* ================= অ্যাপ ডাউনলোড ও ইনস্টল ================= */
+var mState = 'ask', mPct = 0, mLoaded = 0, mTotal = APK_SIZE, lastFocus = null;
+var isAndroid = /Android/i.test(navigator.userAgent);
+function mb(b){ return (b / 1048576).toFixed(2); }
+
+function apkLink(){ return '<p class="m-link">🔗 <a href="' + APK_URL + '" download="' + APK_NAME + '">' + APK_NAME + '</a></p>'; }
+function renderModal(){
+  var t = T(), h = '', a = '';
+  $('#mTitle').text(t.mApp(P()));
+  $('#mMeta').text(t.version + num(APK_VER) + ' · ' + num(mb(APK_SIZE)) + ' MB · Android');
+  if(mState === 'ask'){
+    h = '<p>' + t.mAsk + '</p>' + (isAndroid ? '' : '<p style="margin-top:8px"><b>ℹ️ ' + t.mAndroidOnly + '</b></p>') + apkLink();
+    a = '<button type="button" class="m-sec" data-a="close">' + t.cancel + '</button><button type="button" class="m-open" data-a="open">📲 ' + t.openApp + '</button><button type="button" class="m-pri" data-a="install">' + t.install + '</button>';
+  }else if(mState === 'loading'){
+    h = '<p>' + t.installing + '</p><div class="bar"><i style="width:' + mPct + '%"></i></div>'
+      + '<div class="m-stat"><span>' + num(mPct) + '%</span><span>' + num(mb(mLoaded)) + ' / ' + num(mb(mTotal)) + ' MB</span></div>';
+    a = '<button type="button" class="m-pri" disabled>' + t.installing.replace('…','') + '…</button>';
+  }else if(mState === 'done'){
+    h = '<p class="m-ok">✅ ' + t.done + '</p><ol class="steps"><li>' + t.st1 + '</li><li>' + t.st2 + '</li><li>' + t.st3 + '</li></ol>' + apkLink();
+    a = '<button type="button" class="m-sec" data-a="close">' + t.close + '</button><button type="button" class="m-sec" data-a="install">' + t.again + '</button><button type="button" class="m-open" data-a="open">📲 ' + t.openApp + '</button>';
+  }else{
+    h = '<p class="m-err">⚠️ ' + t.failed + '</p>' + apkLink();
+    a = '<button type="button" class="m-sec" data-a="close">' + t.close + '</button><button type="button" class="m-pri" data-a="install">' + t.install + '</button>';
+  }
+  $('#mBody').html(h); $('#mAct').html(a);
+}
+function openModal(){
+  lastFocus = document.activeElement;
+  mState = 'ask'; mPct = 0; mLoaded = 0;
+  $('.menu').removeClass('open'); $('.burger').attr('aria-expanded', 'false');
+  renderModal();
+  $('#ov').addClass('open');
+  setTimeout(function(){ $('#mAct .m-pri').first().trigger('focus'); }, 30);
+}
+function closeModal(){ $('#ov').removeClass('open'); if(lastFocus) $(lastFocus).trigger('focus'); }
+
+function saveBlob(blob){
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = APK_NAME; document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+}
+function directDownload(){
+  var a = document.createElement('a');
+  a.href = APK_URL; a.download = APK_NAME; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function startInstall(){
+  mState = 'loading'; mPct = 0; mLoaded = 0; renderModal();
+  function finish(){ mState = 'done'; mPct = 100; renderModal(); }
+  function fail(){ mState = 'error'; renderModal(); }
+  if(!window.fetch || !window.ReadableStream){ directDownload(); finish(); return; }
+  fetch(APK_URL).then(function(res){
+    if(!res.ok) throw new Error('http ' + res.status);
+    var len = +res.headers.get('content-length'); if(len) mTotal = len;
+    var reader = res.body.getReader(), chunks = [];
+    function pump(){
+      return reader.read().then(function(x){
+        if(x.done) return;
+        chunks.push(x.value); mLoaded += x.value.length;
+        mPct = Math.min(99, Math.round(mLoaded / mTotal * 100)); renderModal();
+        return pump();
+      });
+    }
+    return pump().then(function(){
+      saveBlob(new Blob(chunks, {type:'application/vnd.android.package-archive'}));
+      finish();
+    });
+  }).catch(function(){
+    // fetch বন্ধ থাকলে (যেমন file:// থেকে খুললে) সরাসরি লিংকে ডাউনলোড
+    if(location.protocol === 'file:'){ directDownload(); finish(); } else { fail(); }
+  });
+}
+
+var APP_PKG = 'org.kachua.weather';
+function openApp(){
+  var t = T(), opened = false;
+  $('#mHint').remove();
+  function hint(m){ $('#mBody').append('<p class="m-err" id="mHint" style="margin-top:10px">⚠️ ' + esc(m) + '</p>'); }
+  if(!isAndroid){ hint(t.mAndroidOnly); return; }
+  function vis(){ if(document.hidden) opened = true; }
+  document.addEventListener('visibilitychange', vis);
+  window.addEventListener('pagehide', vis);
+  location.href = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + APP_PKG + ';end';
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange', vis); window.removeEventListener('pagehide', vis);
+    if(!opened) hint(t.openFail);
+  }, 2000);
+}
+
+$(document).on('click', '.js-dl', openModal);
+$('#mAct').on('click', 'button', function(){
+  var a = $(this).data('a');
+  if(a === 'install') startInstall(); else if(a === 'open') openApp(); else if(a === 'close') closeModal();
+});
+$('#ov').on('click', function(e){ if(e.target === this && mState !== 'loading') closeModal(); });
+$(document).on('keydown', function(e){ if(e.key === 'Escape' && $('#ov').hasClass('open') && mState !== 'loading') closeModal(); });
+
+/* ================= শুরু ================= */
+build(); showDates(); renderSlides(null); auto();
+load();
+setInterval(load, CONFIG.refreshMin * 60000);
+setInterval(function(){
+  var now = new Date().toLocaleDateString('en-CA', {timeZone:TZ});
+  if(loadedDate && now !== loadedDate) load();
+}, 60000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
+
+});
+</script>
+</body>
+</html>
