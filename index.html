@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আবহাওয়া</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav"><div class="in">
+  <a class="logo" id="logo" href="#home"></a>
+  <div class="tools" id="tools"></div>
+  <button class="burger" aria-expanded="false">☰</button>
+  <ul class="menu" id="menu"></ul>
+</div></header>
+<div class="datebar"><div class="in" id="datebar"></div></div>
+<div id="err"></div>
+<div class="hero" id="home">
+  <div id="slides"></div>
+  <button class="arrow prev">‹</button>
+  <button class="arrow next">›</button>
+  <div class="dots" id="dots"></div>
+</div>
+<section class="sky-sec" id="solar">
+  <h2>সূর্য, পৃথিবী ও চাঁদ অবস্থান</h2>
+  <canvas id="sky" width="900" height="570" aria-label="সূর্যের চারদিকে পৃথিবী এবং পৃথিবীর চারদিকে চাঁদ ঘুরছে"></canvas>
+  <div class="controls">
+    <button id="liveBtn" type="button"></button>
+    <button id="toggle" type="button">থামান</button>
+    <label>গতি <input id="speed" type="range" min="0.2" max="3" step="0.1" value="0.2" autocomplete="off"></label>
+    <label>জুম <input id="zoom" type="range" min="1" max="5" step="0.1" value="1"></label>
+    <label>দেখুন <select id="focus">
+      <option value="earth">পৃথিবী</option>
+      <option value="moon">চাঁদ</option>
+      <option value="sun">সূর্য</option>
+    </select></label>
+  </div>
+  <ul id="liveData" aria-label="Live data"></ul>
+  <ul class="distances">
+    <li class="se">সূর্য থেকে পৃথিবী: গড়ে প্রায় ১৪ কোটি ৯৬ লক্ষ কিমি</li>
+    <li class="em">পৃথিবী থেকে চাঁদ: গড়ে প্রায় ৩ লক্ষ ৮৪ হাজার কিমি</li>
+  </ul>
+  <p>প্রথম দূরত্বটি দ্বিতীয়টির প্রায় ৩৮৯ গুণ। পর্দায় ধরানোর জন্য ছবির আকার ও দূরত্ব আসল অনুপাতে আঁকা হয়নি।</p>
+</section>
+<script src="js/earth-texture.js"></script>
+<script src="js/solar.js"></script>
+<!-- দিন-রাতের ঘূর্ণায়মান বিশ্ব মানচিত্র -->
+<div class="gw" id="map"><section class="gbox" aria-label="World map">
+  <div class="ghead"><div><h2 id="gTitle"></h2><small id="gUtc"></small></div>
+    <div class="gbtn" id="gBtn">
+      <button data-a="globe"></button><button data-a="flat"></button><button data-a="play"></button><button data-a="ruler"></button>
+      <button data-a="day"></button><button data-a="night"></button>
+      <button data-a="map"></button><button data-a="sat"></button>
+      <button data-a="home" aria-label="Reset">⌂</button><button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button>
+    </div></div>
+  <div class="gst" id="gStage"><canvas id="gCv"></canvas><div id="gMoon"></div></div>
+  <ul id="gList"></ul>
+  <p id="gNote"></p>
+</section></div>
+<script src="js/globe.js"></script>
+<section class="live" id="live" hidden></section>
+<main id="fc"></main>
+
+<!-- বিশ্ব ঘড়ি -->
+<h2 class="wh" id="wcH"></h2>
+<div class="wc" id="wc"></div>
+
+<h2 class="wh" id="cwH"></h2>
+<div class="cw" id="cw"></div>
+<p class="cws" id="cwS"></p>
+<script src="js/world-clock.js"></script>
+
+<main id="app"></main>
+  <section class="flights" aria-labelledby="flightsTitle">
+    <h2 id="flightsTitle">লাইভ ফ্লাইট ট্র্যাকার</h2>
+    <p>বাংলাদেশ ও আশপাশের আকাশে এই মুহূর্তের বিমান। মানচিত্র টেনে সরান, জুম করুন, আর বিস্তারিত দেখতে কোনো বিমানে ক্লিক করুন।</p>
+    <iframe src="https://www.flightradar24.com/24.19,86.62/6" title="Flightradar24 লাইভ ফ্লাইট ট্র্যাকার" allowfullscreen></iframe>
+    <p><a href="https://www.flightradar24.com/24.19,86.62/6" target="_blank" rel="noopener">মানচিত্র না দেখা গেলে Flightradar24-এ খুলুন</a></p>
+  </section>
+  
+<p class="note" id="note"></p>
+<footer id="foot"></footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="js/main.js"></script>
+<script src="js/lang.js"></script>
+</body>
+</html>
